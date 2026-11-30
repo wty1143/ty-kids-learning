@@ -261,6 +261,8 @@
 
     // 遊戲類別與對應配色
     const badgeColors = {
+      'Interactive Suite': 'bg-sky-100 text-sky-800 border-sky-300',
+      'Story Quiz': 'bg-emerald-100 text-emerald-800 border-emerald-300',
       'Quiz': 'bg-blue-100 text-blue-700 border-blue-200',
       'Anagram': 'bg-amber-100 text-amber-700 border-amber-200',
       'Match up': 'bg-emerald-100 text-emerald-700 border-emerald-200',
@@ -327,9 +329,11 @@
       gamesGrid.innerHTML = filtered.map(game => {
         const isDone = completedSet.has(game.id);
         const typeBadgeClass = badgeColors[game.type] || 'bg-slate-100 text-slate-700 border-slate-200';
+        const isExternal = /^https?:\/\//i.test(game.url);
+        const linkAttrs = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
 
         return `
-          <div class="relative bg-white rounded-2xl border-2 transition-all duration-200 shadow-sm hover:shadow-md p-4 sm:p-5 flex flex-col justify-between gap-4 ${isDone ? 'card-completed border-emerald-300' : 'border-slate-200/90 hover:border-indigo-300'}">
+          <div class="relative bg-white rounded-2xl border-2 transition-all duration-200 shadow-sm hover:shadow-md p-4 sm:p-5 flex flex-col justify-between gap-4 ${isDone ? 'card-completed border-emerald-300' : game.isUpgraded ? 'border-sky-300 bg-gradient-to-br from-white to-sky-50/60 hover:border-sky-500' : 'border-slate-200/90 hover:border-indigo-300'}">
             
             <!-- 上方標籤區 -->
             <div>
@@ -340,7 +344,7 @@
                 </span>
                 
                 <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${typeBadgeClass}">
-                  ${game.type || '互動遊戲'}
+                  ${game.isUpgraded ? '✨ ' : ''}${game.type || '互動遊戲'}
                 </span>
               </div>
 
@@ -348,6 +352,7 @@
               <h3 class="font-black text-slate-800 text-base sm:text-lg leading-snug line-clamp-2">
                 ${game.title}
               </h3>
+              ${game.fallbackUrl ? `<a href="${game.fallbackUrl}" target="_blank" rel="noopener noreferrer" class="inline-block mt-1.5 text-xs font-semibold text-slate-400 hover:text-indigo-600 underline">對照教師原版 Wordwall ↗</a>` : ''}
             </div>
 
             <!-- 下方按鈕區 -->
@@ -355,11 +360,10 @@
               <!-- 開始玩按鈕 -->
               <a 
                 href="${game.url}" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                class="touch-bounce flex-1 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-md shadow-indigo-100 transition"
+                ${linkAttrs}
+                class="touch-bounce flex-1 py-3 px-4 ${game.isUpgraded ? 'bg-sky-600 hover:bg-sky-700 shadow-sky-100' : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-100'} text-white rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-md transition"
               >
-                <span>玩遊戲</span>
+                <span>${game.isUpgraded ? '開始挑戰' : '玩遊戲'}</span>
                 <span>🚀</span>
               </a>
 
@@ -450,6 +454,13 @@
       randomCat.innerText = picked.categoryName || '互動遊戲';
       randomType.innerText = picked.type || 'Wordwall';
       randomPlay.href = picked.url;
+      if (/^https?:\/\//i.test(picked.url)) {
+        randomPlay.target = '_blank';
+        randomPlay.rel = 'noopener noreferrer';
+      } else {
+        randomPlay.removeAttribute('target');
+        randomPlay.removeAttribute('rel');
+      }
       randomModal.classList.remove('hidden');
 
       if (window.confetti) {
