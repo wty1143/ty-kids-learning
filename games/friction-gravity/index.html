@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IS Ch6 Friction &amp; Gravity 物理實驗室 | Tyson's Learning Hub</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Friction Lab">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧲</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="back-hub" href="../../index.html">
+          <span aria-hidden="true">←</span>
+          <span>學習遊樂園</span>
+        </a>
+        <div class="title-wrap">
+          <div class="logo-badge" aria-hidden="true">🧲</div>
+          <div>
+            <h1 class="site-title"><span lang="en">Friction &amp; Gravity</span> 物理實驗室</h1>
+            <p class="site-subtitle">G3 IS Ch6 • 單字拼寫、重力大對決、好壞分類與斜坡測力模擬</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-speed" aria-pressed="false">
+          <span aria-hidden="true">🐢</span>
+          <span id="speed-label">正常語速</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-sfx" aria-pressed="true">
+          <span aria-hidden="true">🔔</span>
+          <span id="sfx-label">音效開</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-info">
+          <span aria-hidden="true">💡</span>
+          <span>升級亮點</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- Physics Lab HUD -->
+    <section class="lab-hud" aria-label="實驗室進度儀表板">
+      <div class="meter-wrap">
+        <div class="meter-head">
+          <label for="lab-meter">⚡ 本回合掌握度</label>
+          <span id="meter-percent">0%</span>
+        </div>
+        <progress id="lab-meter" class="lab-progress" value="0" max="100"></progress>
+      </div>
+
+      <div class="stat-chip">
+        <span class="stat-icon" aria-hidden="true">🔥</span>
+        <div>
+          <span class="stat-label">連勝 Combo</span>
+          <span class="stat-value" id="stat-combo">0</span>
+        </div>
+      </div>
+
+      <div class="stat-chip">
+        <span class="stat-icon" aria-hidden="true">⭐</span>
+        <div>
+          <span class="stat-label">總累積得分</span>
+          <span class="stat-value" id="stat-score">0</span>
+        </div>
+      </div>
+
+      <div class="stat-chip">
+        <span class="stat-icon" aria-hidden="true">🏆</span>
+        <div>
+          <span class="stat-label">目前題號</span>
+          <span class="stat-value" id="stat-progress">0 / 0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Mission Tabs -->
+    <nav class="mission-nav" aria-label="學習任務切換" role="tablist">
+      <button type="button" role="tab" class="mission-tab" data-mission="vocab" aria-selected="true">
+        <span aria-hidden="true">🔤</span>
+        <span>CH6 單字與拼字 (12)</span>
+      </button>
+      <button type="button" role="tab" class="mission-tab" data-mission="vs-gravity" aria-selected="false">
+        <span aria-hidden="true">🌍</span>
+        <span>Friction vs Gravity 大對決</span>
+      </button>
+      <button type="button" role="tab" class="mission-tab" data-mission="helpful" aria-selected="false">
+        <span aria-hidden="true">🧪</span>
+        <span>好壞分類 &amp; 斜坡實驗室</span>
+      </button>
+    </nav>
+
+    <!-- Submode & Mastery Controls -->
+    <div class="subbar">
+      <div class="pill-row" id="submode-pills" role="group" aria-label="練習模式"></div>
+      <button type="button" class="mastery-btn" id="btn-mastery" aria-pressed="false" disabled>
+        <span aria-hidden="true">🔁</span>
+        <span id="mastery-label">錯題複習 (0)</span>
+      </button>
+    </div>
+
+    <!-- Interactive Game Stage -->
+    <section class="stage-card" id="game-stage" aria-live="off">
+      <div id="stage-content"></div>
+    </section>
+
+    <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      Tyson's <span lang="en">G3 IS Chapter 6</span> 互動實驗室 •
+      教師原版對照：
+      <a href="https://wordwall.net/resource/122910521/ch6-forces-and-friction" target="_blank" rel="noopener noreferrer">Wordwall 單字</a> /
+      <a href="https://wordwall.net/resource/124309250/friction-vs-gravity" target="_blank" rel="noopener noreferrer">Wordwall VS Gravity</a> /
+      <a href="https://wordwall.net/resource/124117586/friction-is-helpful-or-not" target="_blank" rel="noopener noreferrer">Wordwall 好壞分類</a>
+    </p>
+  </footer>
+
+  <!-- Native Modal Dialog -->
+  <dialog class="info-dialog" id="info-dialog" closedby="any" aria-labelledby="info-dialog-title">
+    <div class="dialog-head">
+      <h1 id="info-dialog-title">🚀 比老師原版 Wordwall 更強的 5 大升級</h1>
+      <button type="button" class="icon-btn" id="btn-close-dialog" aria-label="關閉說明">✕</button>
+    </div>
+    <ul class="dialog-list">
+      <li><strong>修復原版「Friction vs Gravity」重複誤植</strong>：老師原版第 2 個連結誤放成好壞分類，我們打造了<strong>真正的「摩擦力 vs 重力」極速對決</strong>，並專攻 <strong>Holding a pen / cup</strong> 易錯題！</li>
+      <li><strong>「Both A and B」讀完再選特訓</strong>：針對上次 Quiz Part A Q6 沒看完選項就作答的習慣，設計正反夾擊選擇題，訓練看完全部選項才下手。</li>
+      <li><strong>詞義地雷排雷區</strong>：特別強化 <strong>wears out shoes（磨損鞋底＝Not helpful）</strong> vs. <strong>grooves prevent slipping（防滑紋路＝Helpful）</strong>。</li>
+      <li><strong>互動斜坡與彈簧秤實驗室</strong>：切換 Plastic / Wood / Carpet / Sandpaper，親眼看小車滾動距離與 Newton (N) 拉力讀數變化！</li>
+      <li><strong>語音朗讀 + 字母磚拼字 + 錯題自動重練</strong>：專治考卷 <code>-1 incorrect spelling</code> 扣分，答錯自動收進錯題本直到全部清零！</li>
+    </ul>
+    <div class="dialog-footer">
+      <button type="button" class="secondary-btn" id="btn-reset-stats">🗑️ 重置本機學習紀錄</button>
+      <button type="button" class="primary-btn" id="btn-ok-dialog" autofocus>繼續挑戰 🚀</button>
+    </div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
