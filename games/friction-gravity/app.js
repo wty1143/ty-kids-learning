@@ -38,8 +38,7 @@
     roundCorrect: 0,
     tileState: { target: "", slots: [], bank: [] },
     labSurface: "plastic",
-    labSandMass: 100,
-    labTested: false
+    labSandMass: 100
   };
   state.submode = SUBMODES[state.mission][0].id;
 
@@ -221,7 +220,7 @@
     els.statScore.textContent = String(state.score);
     const total = state.deck.length;
     const cur = total > 0 ? Math.min(state.index + 1, total) : 0;
-    els.statProgress.textContent = total > 0 ? `${cur} / ${total}` : "互動";
+    els.statProgress.textContent = total > 0 ? `${cur} / ${total}` : "Lab";
     const pct = total > 0 ? Math.round((state.index / total) * 100) : 100;
     els.labMeter.value = pct;
     els.meterPercent.textContent = `${pct}%`;
@@ -306,10 +305,10 @@
     els.labMeter.value = 100;
     els.meterPercent.textContent = "100%";
     els.stageContent.innerHTML = `
-      <div class="prompt-box">
+      <div class="prompt-box" lang="en">
         <div class="prompt-icon">🏆</div>
-        <h2 class="prompt-main">回合完成！正確率 ${pct}% (${state.roundCorrect} / ${total})</h2>
-        <p class="prompt-sub">${pct === 100 ? "太厲害了！這關全部答對滿分過關！" : "答錯的題目已自動存進「錯題複習」，按上方按鈕就能專門重練！"}</p>
+        <h2 class="prompt-main">Round Complete! Score: ${pct}% (${state.roundCorrect} / ${total})</h2>
+        <p class="prompt-sub">${pct === 100 ? "Perfect 100%! Every single answer was correct!" : "Any missed questions were saved to your Review list so you can master them."}</p>
       </div>
       <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
         <button type="button" class="primary-btn" id="btn-replay">再玩一輪 🔄</button>
@@ -330,7 +329,7 @@
     });
   }
 
-  // ==================== MISSION 1: VOCAB ====================
+  // ==================== MISSION 1: VOCAB (100% English prompts & explanations) ====================
   function renderVocabMatch() {
     const item = state.deck[state.index];
     const distractors = shuffle(DATA.vocab.filter((v) => v.id !== item.id)).slice(0, 3);
@@ -338,20 +337,20 @@
 
     els.stageContent.innerHTML = `
       <div class="question-head">
-        <span class="badge">Wordwall #1 強化版 • 看定義選科學單字</span>
-        <button type="button" class="tts-btn" id="btn-tts">🔊 朗讀英文定義</button>
+        <span class="badge" lang="en">Definition Match &bull; Q${state.index + 1} / ${state.deck.length}</span>
+        <button type="button" class="tts-btn" id="btn-tts" lang="en">🔊 Listen</button>
       </div>
-      <div class="prompt-box">
+      <div class="prompt-box" lang="en">
         <div class="prompt-icon">${item.icon}</div>
-        <p class="prompt-main" lang="en">${escapeHtml(item.definition)}</p>
-        <p class="prompt-sub">中文提示：${escapeHtml(item.zh)}</p>
+        <p class="prompt-main">${escapeHtml(item.definition)}</p>
+        <p class="prompt-sub">Choose the science word that matches this definition (${escapeHtml(item.pos)}).</p>
       </div>
-      <div class="options-grid">
+      <div class="options-grid" lang="en">
         ${choices
           .map(
             (c) => `
           <button type="button" class="choice-btn" data-id="${c.id}">
-            <span lang="en">${escapeHtml(c.word)}</span>
+            <span>${escapeHtml(c.word)}</span>
             <span aria-hidden="true">${c.icon}</span>
           </button>`
           )
@@ -372,7 +371,7 @@
           else if (b === btn && !ok) b.classList.add("is-wrong");
         });
         speak(item.word);
-        showFeedback(ok, `<strong>${escapeHtml(item.word)}</strong>：${escapeHtml(item.tip)}`);
+        showFeedback(ok, `<strong>${escapeHtml(item.word)}</strong>: ${escapeHtml(item.tip)}`);
       });
     });
   }
@@ -388,20 +387,20 @@
 
     els.stageContent.innerHTML = `
       <div class="question-head">
-        <span class="badge">拼字特訓 • 考卷拼錯扣 1 分必練！</span>
-        <button type="button" class="tts-btn" id="btn-tts">🔊 聽發音拼寫</button>
+        <span class="badge" lang="en">Tile Spelling &bull; Q${state.index + 1} / ${state.deck.length}</span>
+        <button type="button" class="tts-btn" id="btn-tts" lang="en">🔊 Listen</button>
       </div>
-      <div class="prompt-box">
+      <div class="prompt-box" lang="en">
         <div class="prompt-icon">${item.icon}</div>
-        <p class="prompt-main" lang="en">${escapeHtml(item.definition)}</p>
-        <p class="prompt-sub">${escapeHtml(item.zh)}（共 ${letters.length} 個字母）</p>
+        <p class="prompt-main">${escapeHtml(item.definition)}</p>
+        <p class="prompt-sub">${escapeHtml(item.pos)} &bull; ${letters.length} letters</p>
       </div>
       <div class="tile-slots" id="tile-slots"></div>
       <div class="tile-bank" id="tile-bank"></div>
-      <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
-        <button type="button" class="secondary-btn" id="btn-tile-back">⌫ 退一格</button>
-        <button type="button" class="secondary-btn" id="btn-tile-clear">🔄 清空重拼</button>
-        <button type="button" class="primary-btn" id="btn-tile-check">檢查拼字 ✓</button>
+      <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;" lang="en">
+        <button type="button" class="secondary-btn" id="btn-tile-back">⌫ Backspace</button>
+        <button type="button" class="secondary-btn" id="btn-tile-clear">🔄 Clear</button>
+        <button type="button" class="primary-btn" id="btn-tile-check">Check Spelling ✓</button>
       </div>
       <div id="feedback-area"></div>
     `;
@@ -454,7 +453,7 @@
       if (state.answered) return;
       const guess = state.tileState.slots.map((s) => (s ? s.ch : "")).join("");
       if (guess.length < target.length) {
-        announce("請先把所有字母格子填滿！");
+        announce("Please fill in all letter slots before checking.");
         return;
       }
       state.answered = true;
@@ -465,30 +464,30 @@
       showFeedback(
         ok,
         ok
-          ? `拼對了！<strong>${escapeHtml(item.word)}</strong> — ${escapeHtml(item.tip)}`
-          : `正確拼法是 <strong>${escapeHtml(item.word)}</strong>（你拼成 ${escapeHtml(guess)}）。${escapeHtml(item.tip)}`
+          ? `Exact spelling: <strong>${escapeHtml(item.word)}</strong>. ${escapeHtml(item.tip)}`
+          : `Correct spelling is <strong>${escapeHtml(item.word)}</strong> (you spelled "${escapeHtml(guess)}"). ${escapeHtml(item.tip)}`
       );
     });
   }
 
   function renderVocabStudy() {
-    els.statProgress.textContent = "12 詞總覽";
+    els.statProgress.textContent = "12 Words";
     els.stageContent.innerHTML = `
       <div class="question-head">
-        <span class="badge">Wordwall #1 全 12 詞科學圖鑑（點擊可聽發音）</span>
+        <span class="badge" lang="en">CH6 Science Word List (12 Terms &bull; Tap to Listen)</span>
       </div>
-      <div class="study-grid">
+      <div class="study-grid" lang="en">
         ${DATA.vocab
           .map(
             (v) => `
           <article class="study-card">
             <div class="study-top">
-              <span class="study-word" lang="en">${escapeHtml(v.word)}</span>
-              <button type="button" class="tts-btn" data-say="${escapeHtml(v.word)}" aria-label="朗讀 ${escapeHtml(v.word)}">🔊 ${v.icon}</button>
+              <span class="study-word">${escapeHtml(v.word)}</span>
+              <button type="button" class="tts-btn" data-say="${escapeHtml(v.word)}" aria-label="Pronounce ${escapeHtml(v.word)}">🔊 ${v.icon}</button>
             </div>
-            <div style="font-weight:700; font-size:0.92rem;">${escapeHtml(v.zh)}</div>
-            <div style="font-size:0.88rem;" lang="en">${escapeHtml(v.definition)}</div>
-            <div style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(v.tip)}</div>
+            <div style="font-weight:700; font-size:0.86rem; color:var(--text-muted);">${escapeHtml(v.pos)}</div>
+            <div style="font-size:0.92rem;"><strong>Meaning:</strong> ${escapeHtml(v.definition)}</div>
+            <div style="font-size:0.86rem; color:var(--text-muted);"><strong>Tip:</strong> ${escapeHtml(v.tip)}</div>
           </article>`
           )
           .join("")}
@@ -504,26 +503,26 @@
     const item = state.deck[state.index];
     els.stageContent.innerHTML = `
       <div class="question-head">
-        <span class="badge ${item.isTrap ? "trap-badge" : ""}">
-          ${item.isTrap ? "🎯 考卷原題必殺區" : "⚡ 真正的 Friction vs Gravity 對決（修正原版誤植）"}
+        <span class="badge ${item.isTrap ? "trap-badge" : ""}" lang="en">
+          ${item.isTrap ? "🎯 Key Concept Check" : `Friction vs Gravity • Q${state.index + 1} / ${state.deck.length}`}
         </span>
-        <button type="button" class="tts-btn" id="btn-tts">🔊 朗讀情境</button>
+        <button type="button" class="tts-btn" id="btn-tts" lang="en">🔊 Listen</button>
       </div>
-      <div class="prompt-box">
+      <div class="prompt-box" lang="en">
         <div class="prompt-icon">${item.icon}</div>
-        <p class="prompt-main" lang="en">${escapeHtml(item.text)}</p>
-        <p class="prompt-sub">${escapeHtml(item.zh)}（提示：可使用鍵盤 ← / → 快速選擇）</p>
+        <p class="prompt-main">${escapeHtml(item.text)}</p>
+        <p class="prompt-sub">Which force causes or helps with this action? (Tip: Press ← or → arrow keys)</p>
       </div>
-      <div class="battle-grid">
+      <div class="battle-grid" lang="en">
         <button type="button" class="battle-btn left-theme" data-ans="friction">
           <span style="font-size:1.7rem;" aria-hidden="true">🧲</span>
-          <span lang="en">Friction</span>
-          <span style="font-size:0.84rem; font-weight:600;">摩擦力（接觸摩擦）</span>
+          <span>Friction</span>
+          <span style="font-size:0.84rem; font-weight:600;">Force between two surfaces</span>
         </button>
         <button type="button" class="battle-btn right-theme" data-ans="gravity">
           <span style="font-size:1.7rem;" aria-hidden="true">🌍</span>
-          <span lang="en">Gravity</span>
-          <span style="font-size:0.84rem; font-weight:600;">地心引力（往下拉向地球）</span>
+          <span>Gravity</span>
+          <span style="font-size:0.84rem; font-weight:600;">Pulls towards Earth's centre</span>
         </button>
       </div>
       <div id="feedback-area"></div>
@@ -549,19 +548,19 @@
     const item = state.deck[state.index];
     els.stageContent.innerHTML = `
       <div class="question-head">
-        <span class="badge trap-badge">🔍 讀完再選特訓：小心 Both A and B 陷阱！</span>
-        <button type="button" class="tts-btn" id="btn-tts">🔊 朗讀題目</button>
+        <span class="badge trap-badge" lang="en">🔍 Read All Options First • Q${state.index + 1} / ${state.deck.length}</span>
+        <button type="button" class="tts-btn" id="btn-tts" lang="en">🔊 Listen</button>
       </div>
-      <div class="prompt-box">
-        <p class="prompt-main" lang="en">${escapeHtml(item.q)}</p>
-        <p class="prompt-sub">請把 A、B、C 三個選項都看清楚再決定喔！</p>
+      <div class="prompt-box" lang="en">
+        <p class="prompt-main">${escapeHtml(item.q)}</p>
+        <p class="prompt-sub">Check A, B, and C carefully before choosing your answer.</p>
       </div>
-      <div class="options-grid single-col">
+      <div class="options-grid single-col" lang="en">
         ${item.options
           .map(
             (opt, idx) => `
           <button type="button" class="choice-btn" data-idx="${idx}">
-            <span lang="en">${escapeHtml(opt)}</span>
+            <span>${escapeHtml(opt)}</span>
           </button>`
           )
           .join("")}
@@ -592,26 +591,26 @@
     const item = state.deck[state.index];
     els.stageContent.innerHTML = `
       <div class="question-head">
-        <span class="badge ${item.isTrap ? "trap-badge" : ""}">
-          ${item.isTrap ? "⚠️ 考卷錯題地雷區：看清楚詞義！" : "Wordwall #2/#3 強化版 • 生活摩擦力分類"}
+        <span class="badge ${item.isTrap ? "trap-badge" : ""}" lang="en">
+          ${item.isTrap ? "⚠️ Vocabulary Check" : `Helpful or Not Helpful • Q${state.index + 1} / ${state.deck.length}`}
         </span>
-        <button type="button" class="tts-btn" id="btn-tts">🔊 朗讀英文</button>
+        <button type="button" class="tts-btn" id="btn-tts" lang="en">🔊 Listen</button>
       </div>
-      <div class="prompt-box">
+      <div class="prompt-box" lang="en">
         <div class="prompt-icon">${item.icon}</div>
-        <p class="prompt-main" lang="en">${escapeHtml(item.text)}</p>
-        <p class="prompt-sub">（先想想這個英文片語是什麼意思，再分類！）</p>
+        <p class="prompt-main">${escapeHtml(item.text)}</p>
+        <p class="prompt-sub">Is friction helpful or not helpful in this situation?</p>
       </div>
-      <div class="battle-grid">
+      <div class="battle-grid" lang="en">
         <button type="button" class="battle-btn left-theme" data-ans="helpful">
           <span style="font-size:1.7rem;" aria-hidden="true">👍</span>
-          <span lang="en">Friction is Helpful</span>
-          <span style="font-size:0.84rem; font-weight:600;">神隊友（幫忙我們安全／拿穩）</span>
+          <span>Friction is Helpful</span>
+          <span style="font-size:0.84rem; font-weight:600;">Helps us hold, walk, or stop safely</span>
         </button>
         <button type="button" class="battle-btn right-theme" data-ans="not_helpful">
           <span style="font-size:1.7rem;" aria-hidden="true">👎</span>
-          <span lang="en">Friction is Not Helpful</span>
-          <span style="font-size:0.84rem; font-weight:600;">搗蛋鬼（磨損／變慢／費力）</span>
+          <span>Friction is Not Helpful</span>
+          <span style="font-size:0.84rem; font-weight:600;">Slows movement or wears things out</span>
         </button>
       </div>
       <div id="feedback-area"></div>
@@ -628,13 +627,13 @@
           if (b.dataset.ans === item.answer) b.classList.add("is-correct");
           else if (b === btn && !ok) b.classList.add("is-wrong");
         });
-        showFeedback(ok, `<strong>${escapeHtml(item.zh)}</strong> — ${escapeHtml(item.explain)}`);
+        showFeedback(ok, escapeHtml(item.explain));
       });
     });
   }
 
   function renderPhysicsLab() {
-    els.statProgress.textContent = "模擬實驗";
+    els.statProgress.textContent = "Lab";
     const surf = DATA.labSurfaces.find((s) => s.id === state.labSurface) || DATA.labSurfaces[0];
     const newtons = Math.round((surf.forcePer100g * state.labSandMass) / 100);
     const maxNewtons = 30;
@@ -642,11 +641,11 @@
 
     els.stageContent.innerHTML = `
       <div class="question-head">
-        <span class="badge">🧪 課本 p.91–98 互動斜坡與彈簧秤實驗室</span>
+        <span class="badge" lang="en">🧪 Interactive Ramp &amp; Forcemeter Fair Test Lab</span>
       </div>
-      <div class="lab-controls">
+      <div class="lab-controls" lang="en">
         <div class="control-group">
-          <div class="control-title">1. Change（改變表面材質 Type of Surface）：</div>
+          <div class="control-title">1. Change (Type of Surface):</div>
           <div class="chip-group">
             ${DATA.labSurfaces
               .map(
@@ -656,7 +655,7 @@
           </div>
         </div>
         <div class="control-group">
-          <div class="control-title">2. Keep the same / Control（設定沙子重量 Mass of Sand）：</div>
+          <div class="control-title">2. Keep the Same (Mass of Sand):</div>
           <div class="chip-group">
             ${[100, 200, 300]
               .map(
@@ -667,16 +666,16 @@
         </div>
       </div>
 
-      <div class="track-box">
+      <div class="track-box" lang="en">
         <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.92rem; margin-bottom:0.45rem;">
-          <span>小車滑行跑道：${escapeHtml(surf.zh)}</span>
-          <span>摩擦力等級：${escapeHtml(surf.frictionLevel)}</span>
+          <span>Surface: ${escapeHtml(surf.label)}</span>
+          <span>${escapeHtml(surf.frictionLevel)}</span>
         </div>
         <div class="surface-strip" style="background:${surf.pattern}; background-size: 16px 16px;">
           <span class="toy-car" id="lab-car" aria-hidden="true">🚗</span>
         </div>
         <div class="forcemeter-bar-wrap">
-          <strong style="min-inline-size:150px; font-size:0.92rem;">📏 Forcemeter 拉力讀數：</strong>
+          <strong style="min-inline-size:150px; font-size:0.92rem;">📏 Forcemeter Reading:</strong>
           <div class="forcemeter-tube">
             <div class="forcemeter-fill" id="lab-force-fill"></div>
           </div>
@@ -684,8 +683,8 @@
         </div>
       </div>
 
-      <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
-        <button type="button" class="primary-btn" id="btn-run-lab">🚀 開始實驗（放開小車＋拉測力計）</button>
+      <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;" lang="en">
+        <button type="button" class="primary-btn" id="btn-run-lab">🚀 Run Experiment</button>
         <span id="lab-note" style="font-size:0.92rem; color:var(--text-muted);">${escapeHtml(surf.note)}</span>
       </div>
     `;
@@ -721,7 +720,7 @@
           fill.style.transform = `scaleX(${meterScale})`;
           readout.textContent = `${newtons} N`;
           playTone("ok");
-          announce(`${surf.name} 實驗完成：拉力 ${newtons} 牛頓，滑行距離 ${surf.carDistancePct}%`);
+          announce(`${surf.name}: ${newtons} Newtons needed, distance ${surf.carDistancePct}%`);
         });
       });
     });
@@ -730,15 +729,15 @@
   function showFeedback(ok, htmlMessage) {
     const area = document.getElementById("feedback-area");
     if (!area) return;
-    announce(ok ? "答對了！" : "再看一次解析！");
+    announce(ok ? "Correct!" : "Review the explanation.");
     area.innerHTML = `
-      <div class="feedback-banner ${ok ? "ok" : "err"}">
+      <div class="feedback-banner ${ok ? "ok" : "err"}" lang="en">
         <div>
-          <strong>${ok ? "✅ 太棒了！" : "❌ 沒關係，記住這個關鍵："}</strong>
+          <strong>${ok ? "✅ Correct!" : "❌ Not quite — remember:"}</strong>
           <span>${htmlMessage}</span>
         </div>
         <button type="button" class="primary-btn" id="btn-next-q">
-          ${state.index + 1 < state.deck.length ? "下一題 ➜" : "看本回合結果 🏆"}
+          ${state.index + 1 < state.deck.length ? "Next ➜" : "See Results 🏆"}
         </button>
       </div>
     `;
