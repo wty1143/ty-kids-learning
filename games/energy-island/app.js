@@ -16,7 +16,7 @@
     spelling: [
       { id: "tiles", label: "🧩 字母磚拼字" },
       { id: "dictation", label: "⌨️ 拼字聽寫" },
-      { id: "pair", label: "⚡ 單複數變身" },
+      { id: "pair", label: "⚡ 句子實戰" },
       { id: "study", label: "📖 複數對照表" }
     ],
     story: [
@@ -30,7 +30,6 @@
     "p-offspring", "p-aircraft"
   ]);
 
-  // Load persisted progress
   const saved = loadState();
   const state = {
     mission: getInitialMission(),
@@ -51,7 +50,6 @@
   };
   state.submode = SUBMODES[state.mission][0].id;
 
-  // DOM References
   const els = {
     stageContent: document.getElementById("stage-content"),
     submodePills: document.getElementById("submode-pills"),
@@ -135,7 +133,6 @@
     });
   }
 
-  // Speech Synthesis (Web Speech API)
   function speak(text) {
     if (!("speechSynthesis" in window) || !text) return;
     window.speechSynthesis.cancel();
@@ -152,7 +149,6 @@
     window.speechSynthesis.speak(utter);
   }
 
-  // Gentle Web Audio SFX
   let audioCtx = null;
   function playTone(kind) {
     if (!state.sfxEnabled) return;
@@ -178,7 +174,6 @@
     });
   }
 
-  // Lightweight Confetti (respects prefers-reduced-motion)
   function launchConfetti(count = 42) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = els.confettiCanvas;
@@ -220,7 +215,6 @@
     requestAnimationFrame(frame);
   }
 
-  // Build Spelling Items (splits each pair into singular or plural targets, prioritizing plurals + tricky singulars)
   function getFilteredSpellingPairs() {
     if (state.spellingFilter === "all") return DATA.spellingPairs;
     if (state.spellingFilter === "traps") {
@@ -233,36 +227,32 @@
     const pairs = getFilteredSpellingPairs();
     const cards = [];
     pairs.forEach((p) => {
-      // Plural card (primary transformation)
       cards.push({
         id: `${p.id}-pl`,
         pairId: p.id,
         form: "plural",
         target: p.plural,
-        cueWord: p.singular,
-        cueLabel: "1️⃣ Singular",
-        targetLabel: "🔢 Plural (2+)",
+        otherForm: p.singular,
+        targetLabel: "Plural (2+)",
         hint: p.plurHint,
+        sentence: p.plurSentence,
         visual: p.plurVisual,
         ruleTip: p.ruleTip,
-        groupLabel: p.groupLabel,
-        zh: p.zh
+        groupLabel: p.groupLabel
       });
-      // Include singular card when singular != plural (to match Wordwall's full 39-item coverage!)
       if (p.singular !== p.plural) {
         cards.push({
           id: `${p.id}-sg`,
           pairId: p.id,
           form: "singular",
           target: p.singular,
-          cueWord: p.plural,
-          cueLabel: "🔢 Plural (2+)",
-          targetLabel: "1️⃣ Singular",
+          otherForm: p.plural,
+          targetLabel: "Singular (One)",
           hint: p.singHint,
+          sentence: p.singSentence,
           visual: p.singVisual,
           ruleTip: p.ruleTip,
-          groupLabel: p.groupLabel,
-          zh: p.zh
+          groupLabel: p.groupLabel
         });
       }
     });
@@ -304,18 +294,15 @@
   }
 
   function updateHeaderControls() {
-    // Energy & stats
     const pct = Math.min(100, state.energy);
     els.energyMeter.value = pct;
     els.energyPercent.textContent = `${pct}%`;
     els.statCombo.textContent = String(state.combo);
     els.statScore.textContent = String(state.score);
 
-    // Turbine speed reacts to combo!
     const speed = Math.max(0.7, 6 - state.combo * 0.65);
     els.turbineSvg.style.setProperty("--turbine-speed", `${speed.toFixed(2)}s`);
 
-    // Progress
     if (state.submode === "study") {
       els.statProgress.textContent = `圖鑑 (${state.deck.length})`;
     } else if (state.deck.length === 0) {
@@ -325,7 +312,6 @@
       els.statProgress.textContent = `${done} / ${state.deck.length}`;
     }
 
-    // Mastery button
     const missedCount = (state.missed[state.mission] || []).length;
     els.masteryLabel.textContent = `錯題複習 (${missedCount})`;
     els.btnMastery.disabled = missedCount === 0;
@@ -334,18 +320,15 @@
       state.masteryOnly = false;
     }
 
-    // Speech & SFX buttons
     els.btnSpeed.setAttribute("aria-pressed", String(state.slowSpeech));
     els.speedLabel.textContent = state.slowSpeech ? "慢速清晰" : "正常語速";
     els.btnSfx.setAttribute("aria-pressed", String(state.sfxEnabled));
     els.sfxLabel.textContent = state.sfxEnabled ? "音效開" : "靜音";
 
-    // Mission tabs
     document.querySelectorAll(".mission-tab").forEach((btn) => {
       btn.setAttribute("aria-selected", String(btn.dataset.mission === state.mission));
     });
 
-    // Spelling filter visibility
     els.spellingFilters.hidden = state.mission !== "spelling";
     document.querySelectorAll(".filter-chip").forEach((chip) => {
       chip.setAttribute("aria-pressed", String(chip.dataset.filter === state.spellingFilter));
@@ -396,8 +379,8 @@
       els.stageContent.innerHTML = `
         <div class="summary-box">
           <div class="visual-hero" aria-hidden="true">🎉</div>
-          <h2>目前沒有需要重練的錯題！</h2>
-          <p class="prompt-sub">所有題目都已經精熟囉，切換回完整題庫繼續挑戰吧！</p>
+          <h2 lang="en">All Clear! No missed items left!</h2>
+          <p class="prompt-sub" lang="en">You have mastered every item in this mission.</p>
           <button type="button" class="primary-btn" id="btn-exit-mastery">回到完整題庫</button>
         </div>
       `;
@@ -421,7 +404,7 @@
     } else if (state.mission === "spelling") {
       if (state.submode === "tiles") renderSpellingTiles(item);
       else if (state.submode === "dictation") renderSpellingDictation(item);
-      else if (state.submode === "pair") renderSpellingPairQuiz(item);
+      else if (state.submode === "pair") renderSpellingSentenceCloze(item);
     } else if (state.mission === "story") {
       renderStoryQuiz(item);
     }
@@ -433,9 +416,9 @@
     els.stageContent.innerHTML = `
       <div class="summary-box">
         <div class="visual-hero" aria-hidden="true">🌬️⚡🏆</div>
-        <h2>本回合挑戰完成！</h2>
-        <p class="prompt-sub">
-          <span lang="en">Samsø</span> 電力網目前電量：<strong>${state.energy}%</strong> ｜ 累積總分：<strong>${state.score}</strong>
+        <h2 lang="en">Round Complete!</h2>
+        <p class="prompt-sub" lang="en">
+          Samsø Grid Power: <strong>${state.energy}%</strong> &bull; Total Score: <strong>${state.score}</strong>
         </p>
         <div class="summary-actions">
           <button type="button" class="primary-btn" id="btn-play-again">再玩一輪 🔄</button>
@@ -454,31 +437,30 @@
     });
   }
 
-  // ===== VOCABULARY MODES =====
+  // ===== VOCABULARY MODES (100% English Questions & Hints) =====
   function renderVocabStudy() {
     const cardsHtml = DATA.vocab
       .map(
         (v) => `
-      <article class="study-card">
+      <article class="study-card" lang="en">
         <div class="study-card-head">
           <div>
-            <h2 class="study-word" lang="en">${escapeHtml(v.word)}</h2>
-            <span class="study-zh">${escapeHtml(v.pos)} • ${escapeHtml(v.zh)}</span>
+            <h2 class="study-word">${escapeHtml(v.word)}</h2>
+            <span class="study-zh">${escapeHtml(v.pos)} &bull; ${escapeHtml(v.pageRef)}</span>
           </div>
-          <button type="button" class="icon-btn speak-word-btn" data-say="${escapeHtml(v.word)}" aria-label="朗讀 ${escapeHtml(v.word)}">
+          <button type="button" class="icon-btn speak-word-btn" data-say="${escapeHtml(v.word)}" aria-label="Pronounce ${escapeHtml(v.word)}">
             <span aria-hidden="true">🔊</span>
           </button>
         </div>
-        <p class="prompt-sub" lang="en"><strong>Meaning:</strong> ${escapeHtml(v.definition)}</p>
-        <p class="prompt-sub" lang="en"><strong>Story (${escapeHtml(v.pageRef)}):</strong> ${escapeHtml(v.clozeSentence.replace("_____", v.clozeAnswer))}</p>
-        <span class="badge badge-sky">💡 ${escapeHtml(v.wordwallNote)}</span>
+        <p class="prompt-sub"><strong>Meaning:</strong> ${escapeHtml(v.definition)}</p>
+        <p class="prompt-sub"><strong>Story:</strong> ${escapeHtml(v.clozeSentence.replace("_____", v.clozeAnswer))}</p>
       </article>`
       )
       .join("");
 
     els.stageContent.innerHTML = `
       <div class="stage-top">
-        <span class="badge badge-sky">📖 <span lang="en">Energy Island</span> 核心 10 單字預習圖鑑</span>
+        <span class="badge badge-sky" lang="en">Energy Island Vocabulary (10 Words)</span>
         <button type="button" class="primary-btn" id="btn-start-match">開始測驗 🎯</button>
       </div>
       <div class="study-grid">${cardsHtml}</div>
@@ -497,18 +479,18 @@
     const choices = shuffle([item.word, ...item.distractors]);
     els.stageContent.innerHTML = `
       <div class="stage-top">
-        <span class="badge badge-sky">🎯 定義配對 • 第 ${state.index + 1} / ${state.deck.length} 題 (${escapeHtml(item.pageRef)})</span>
-        <button type="button" class="tts-btn" id="btn-speak-prompt">
+        <span class="badge badge-sky" lang="en">Definition Match &bull; Q${state.index + 1} / ${state.deck.length} (${escapeHtml(item.pageRef)})</span>
+        <button type="button" class="tts-btn" id="btn-speak-prompt" lang="en">
           <span aria-hidden="true">🔊</span>
-          <span>朗讀題目</span>
+          <span>Listen</span>
         </button>
       </div>
-      <div class="prompt-box">
+      <div class="prompt-box" lang="en">
         <div class="visual-hero" aria-hidden="true">${escapeHtml(item.icon)}</div>
-        <p class="prompt-text" lang="en">${escapeHtml(item.definition)}</p>
-        <p class="prompt-sub">請選出最符合這段英文解釋的單字：</p>
+        <p class="prompt-text">${escapeHtml(item.definition)}</p>
+        <p class="prompt-sub">Choose the vocabulary word that matches this meaning.</p>
       </div>
-      <div class="options-grid" role="group" aria-label="單字選項">
+      <div class="options-grid" role="group" aria-label="Vocabulary choices">
         ${choices
           .map(
             (opt) => `
@@ -523,7 +505,7 @@
     `;
 
     document.getElementById("btn-speak-prompt")?.addEventListener("click", () => speak(item.definition));
-    attachMcqHandlers(item.id, item.word, item.word, `${item.zh} — ${item.example}`);
+    attachMcqHandlers(item.id, item.word, item.word, `Example: ${item.example}`);
   }
 
   function renderVocabCloze(item) {
@@ -531,20 +513,20 @@
     const parts = item.clozeSentence.split("_____");
     els.stageContent.innerHTML = `
       <div class="stage-top">
-        <span class="badge badge-sky">📝 課文情境克漏字 • 第 ${state.index + 1} / ${state.deck.length} 題 (${escapeHtml(item.pageRef)})</span>
-        <button type="button" class="tts-btn" id="btn-speak-prompt">
+        <span class="badge badge-sky" lang="en">Story Cloze &bull; Q${state.index + 1} / ${state.deck.length} (${escapeHtml(item.pageRef)})</span>
+        <button type="button" class="tts-btn" id="btn-speak-prompt" lang="en">
           <span aria-hidden="true">🔊</span>
-          <span>朗讀例句</span>
+          <span>Listen</span>
         </button>
       </div>
-      <div class="prompt-box">
+      <div class="prompt-box" lang="en">
         <div class="visual-hero" aria-hidden="true">${escapeHtml(item.icon)}</div>
-        <p class="prompt-text" lang="en">
+        <p class="prompt-text">
           ${escapeHtml(parts[0])}<span class="cloze-blank" id="cloze-blank">_____</span>${escapeHtml(parts[1] || "")}
         </p>
-        <p class="prompt-sub">提示：${escapeHtml(item.zh)} (${escapeHtml(item.pos)})</p>
+        <p class="prompt-sub">Choose the best word to complete the sentence (${escapeHtml(item.pos)}).</p>
       </div>
-      <div class="options-grid" role="group" aria-label="克漏字選項">
+      <div class="options-grid" role="group" aria-label="Cloze choices">
         ${choices
           .map(
             (opt) => `
@@ -576,19 +558,25 @@
   function renderVocabSpell(item) {
     els.stageContent.innerHTML = `
       <div class="stage-top">
-        <span class="badge badge-sky">⌨️ 單字拼寫挑戰 • 第 ${state.index + 1} / ${state.deck.length} 題</span>
-        <button type="button" class="tts-btn" id="btn-speak-prompt">
-          <span aria-hidden="true">🔊</span>
-          <span>聽單字發音</span>
-        </button>
+        <span class="badge badge-sky" lang="en">Word Spelling &bull; Q${state.index + 1} / ${state.deck.length}</span>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <button type="button" class="icon-btn" id="btn-letter-hint" lang="en">
+            <span aria-hidden="true">💡</span>
+            <span>First Letter</span>
+          </button>
+          <button type="button" class="tts-btn" id="btn-speak-prompt" lang="en">
+            <span aria-hidden="true">🔊</span>
+            <span>Listen</span>
+          </button>
+        </div>
       </div>
-      <div class="prompt-box">
+      <div class="prompt-box" lang="en">
         <div class="visual-hero" aria-hidden="true">${escapeHtml(item.icon)}</div>
-        <p class="prompt-text" lang="en">${escapeHtml(item.definition)}</p>
-        <p class="prompt-sub">提示：${escapeHtml(item.zh)} • 共 ${item.word.length} 個字元（首字母：<strong>${escapeHtml(item.word[0])}</strong>）</p>
+        <p class="prompt-text">${escapeHtml(item.definition)}</p>
+        <p class="prompt-sub" id="spell-clue-sub">${escapeHtml(item.pos)} &bull; ${item.word.length} characters</p>
       </div>
       <form class="spell-form" id="spell-form">
-        <label for="spell-input" class="visually-hidden">輸入英文單字</label>
+        <label for="spell-input" class="visually-hidden">Type the English vocabulary word</label>
         <div class="spell-input-row">
           <input
             type="text"
@@ -603,50 +591,57 @@
             placeholder="Type the word..."
             required
           >
-          <button type="submit" class="primary-btn" id="btn-check-spell">送出檢查 ✓</button>
+          <button type="submit" class="primary-btn" id="btn-check-spell">Check ✓</button>
         </div>
       </form>
       <div id="feedback-slot"></div>
     `;
 
+    document.getElementById("btn-letter-hint")?.addEventListener("click", (e) => {
+      const sub = document.getElementById("spell-clue-sub");
+      if (sub) {
+        sub.textContent = `${item.pos} • ${item.word.length} characters • Starts with "${item.word[0]}"`;
+      }
+      e.currentTarget.disabled = true;
+    });
     document.getElementById("btn-speak-prompt")?.addEventListener("click", () => speak(item.word));
     speak(item.word);
-    attachSpellFormHandler(item.id, item.word, `${item.zh} — ${item.clozeSentence.replace("_____", item.clozeAnswer)}`);
+    attachSpellFormHandler(item.id, item.word, `Story (${item.pageRef}): ${item.clozeSentence.replace("_____", item.clozeAnswer)}`);
   }
 
-  // ===== SPELLING (IRREGULAR PLURALS) MODES =====
+  // ===== SPELLING (IRREGULAR PLURALS) MODES — NO OPPOSITE-FORM GIVEAWAYS & NO CHINESE =====
   function renderSpellingStudy() {
     const pairs = getFilteredSpellingPairs();
     const cardsHtml = pairs
       .map(
         (p) => `
-      <article class="study-card">
+      <article class="study-card" lang="en">
         <div class="study-card-head">
           <span class="badge">${escapeHtml(p.groupLabel)}</span>
-          <button type="button" class="icon-btn speak-pair-btn" data-say="One ${escapeHtml(p.singular)}. Many ${escapeHtml(p.plural)}." aria-label="朗讀 ${escapeHtml(p.singular)} 和 ${escapeHtml(p.plural)}">
+          <button type="button" class="icon-btn speak-pair-btn" data-say="One ${escapeHtml(p.singular)}. Many ${escapeHtml(p.plural)}." aria-label="Pronounce ${escapeHtml(p.singular)} and ${escapeHtml(p.plural)}">
             <span aria-hidden="true">🔊</span>
           </button>
         </div>
         <div class="plural-compare">
           <div class="plural-box">
             <div>${escapeHtml(p.singVisual)}</div>
-            <strong lang="en">${escapeHtml(p.singular)}</strong>
-            <span>1️⃣ 單數</span>
+            <strong>${escapeHtml(p.singular)}</strong>
+            <span>Singular (1)</span>
           </div>
           <div class="plural-box">
             <div>${escapeHtml(p.plurVisual)}</div>
-            <strong lang="en">${escapeHtml(p.plural)}</strong>
-            <span>🔢 複數 (2+)</span>
+            <strong>${escapeHtml(p.plural)}</strong>
+            <span>Plural (2+)</span>
           </div>
         </div>
-        <p class="prompt-sub"><strong>${escapeHtml(p.zh)}</strong> • ${escapeHtml(p.ruleTip)}</p>
+        <p class="prompt-sub">${escapeHtml(p.ruleTip)}</p>
       </article>`
       )
       .join("");
 
     els.stageContent.innerHTML = `
       <div class="stage-top">
-        <span class="badge badge-sky">📖 不規則複數變化對照表（共 ${pairs.length} 組）</span>
+        <span class="badge badge-sky" lang="en">Irregular Plurals Reference (${pairs.length} pairs)</span>
         <button type="button" class="primary-btn" id="btn-start-tiles">開始字母磚挑戰 🧩</button>
       </div>
       <div class="study-grid">${cardsHtml}</div>
@@ -675,24 +670,25 @@
 
     els.stageContent.innerHTML = `
       <div class="stage-top">
-        <span class="badge badge-sky">🧩 升級版拼字磚 • 第 ${state.index + 1} / ${state.deck.length} 題</span>
-        <span class="badge badge-amber">${escapeHtml(item.groupLabel)}</span>
+        <span class="badge badge-sky" lang="en">Tile Builder &bull; Q${state.index + 1} / ${state.deck.length}</span>
+        <button type="button" class="tts-btn" id="btn-speak-target" lang="en">
+          <span aria-hidden="true">🔊</span>
+          <span>Listen</span>
+        </button>
       </div>
-      <div class="prompt-box">
+      <div class="prompt-box" lang="en">
         <div class="visual-hero" aria-hidden="true">${escapeHtml(item.visual)}</div>
-        <p class="prompt-text">
-          請拼出 <strong>${escapeHtml(item.targetLabel)}</strong>：<span lang="en">${escapeHtml(item.hint)}</span>
-        </p>
+        <p class="prompt-text">${escapeHtml(item.hint)}</p>
         <p class="prompt-sub">
-          中文：${escapeHtml(item.zh)} ｜ 對應${escapeHtml(item.cueLabel)}：<strong lang="en">${escapeHtml(item.cueWord)}</strong>
-          <button type="button" class="icon-btn" id="btn-speak-target" style="min-block-size:36px;padding-inline:0.6rem;margin-inline-start:0.4rem;">🔊 聽目標字</button>
+          <span class="badge badge-amber">${escapeHtml(item.targetLabel)}</span>
+          Unscramble the letters to spell the matching word.
         </p>
       </div>
-      <div class="answer-slots" id="answer-slots" aria-label="拼字答案格"></div>
-      <div class="letter-bank" id="letter-bank" aria-label="可用字母磚"></div>
+      <div class="answer-slots" id="answer-slots" aria-label="Answer letter slots"></div>
+      <div class="letter-bank" id="letter-bank" aria-label="Letter tiles"></div>
       <div style="display:flex;justify-content:center;gap:0.65rem;flex-wrap:wrap;">
-        <button type="button" class="secondary-btn" id="btn-clear-tiles">清除重排 ↺</button>
-        <button type="button" class="primary-btn" id="btn-check-tiles">送出檢查 ✓</button>
+        <button type="button" class="secondary-btn" id="btn-clear-tiles">Reset ↺</button>
+        <button type="button" class="primary-btn" id="btn-check-tiles">Check ✓</button>
       </div>
       <div id="feedback-slot"></div>
     `;
@@ -711,7 +707,7 @@
       if (state.answered) return;
       const guess = state.tileState.slots.map((bIdx) => (bIdx === null ? "" : state.tileState.bank[bIdx].ch)).join("");
       if (guess.length < item.target.length) {
-        announce("請先把所有空格都填入字母");
+        announce("Please fill every letter slot before checking.");
         return;
       }
       state.answered = true;
@@ -720,8 +716,8 @@
       speak(item.target);
       showFeedback(
         ok,
-        ok ? "拼對了！太棒了！" : `正確拼法是：${item.target}`,
-        `${item.ruleTip}（${item.zh}）`
+        ok ? `Correct! "${item.target}"` : `Correct spelling: "${item.target}"`,
+        item.ruleTip
       );
     });
   }
@@ -734,7 +730,7 @@
     slotsEl.innerHTML = state.tileState.slots
       .map((bankIdx, slotIdx) => {
         const ch = bankIdx !== null ? state.tileState.bank[bankIdx].ch : "";
-        return `<button type="button" class="slot-tile ${bankIdx !== null ? "filled" : ""}" data-slot="${slotIdx}" aria-label="第 ${slotIdx + 1} 格 ${ch || "空白"}">${escapeHtml(ch)}</button>`;
+        return `<button type="button" class="slot-tile ${bankIdx !== null ? "filled" : ""}" data-slot="${slotIdx}" aria-label="Slot ${slotIdx + 1} ${ch || "empty"}">${escapeHtml(ch)}</button>`;
       })
       .join("");
 
@@ -776,33 +772,30 @@
     const hideText = state.listenOnly;
     els.stageContent.innerHTML = `
       <div class="stage-top">
-        <span class="badge badge-sky">⌨️ 拼字聽寫測驗 • 第 ${state.index + 1} / ${state.deck.length} 題</span>
+        <span class="badge badge-sky" lang="en">Spelling Test &bull; Q${state.index + 1} / ${state.deck.length}</span>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
           <button type="button" class="icon-btn" id="btn-toggle-listen" aria-pressed="${state.listenOnly}">
             <span aria-hidden="true">🎧</span>
             <span>${state.listenOnly ? "純聽力模式中" : "切換純聽力"}</span>
           </button>
-          <button type="button" class="tts-btn" id="btn-speak-prompt">
+          <button type="button" class="tts-btn" id="btn-speak-prompt" lang="en">
             <span aria-hidden="true">🔊</span>
-            <span>聽發音</span>
+            <span>Listen</span>
           </button>
         </div>
       </div>
-      <div class="prompt-box">
+      <div class="prompt-box" lang="en">
         <div class="visual-hero" aria-hidden="true">${hideText ? "🎧" : escapeHtml(item.visual)}</div>
         <p class="prompt-text">
-          ${
-            hideText
-              ? "請仔細聽語音，拼出你聽到的英文單字！"
-              : `請寫出 <strong>${escapeHtml(item.targetLabel)}</strong>：<span lang="en">${escapeHtml(item.hint)}</span>`
-          }
+          ${hideText ? "Listen carefully and spell the word you hear." : escapeHtml(item.hint)}
         </p>
         <p class="prompt-sub">
-          ${hideText ? `提示：${escapeHtml(item.targetLabel)} • 共 ${item.target.length} 個字母` : `中文：${escapeHtml(item.zh)} ｜ ${escapeHtml(item.cueLabel)}：<strong lang="en">${escapeHtml(item.cueWord)}</strong> • 共 ${item.target.length} 個字母`}
+          <span class="badge badge-amber">${escapeHtml(item.targetLabel)}</span>
+          ${item.target.length} letters
         </p>
       </div>
       <form class="spell-form" id="spell-form">
-        <label for="spell-input" class="visually-hidden">輸入聽到的英文拼字</label>
+        <label for="spell-input" class="visually-hidden">Type the spelling</label>
         <div class="spell-input-row">
           <input
             type="text"
@@ -817,7 +810,7 @@
             placeholder="Type the spelling..."
             required
           >
-          <button type="submit" class="primary-btn" id="btn-check-spell">送出檢查 ✓</button>
+          <button type="submit" class="primary-btn" id="btn-check-spell">Check ✓</button>
         </div>
       </form>
       <div id="feedback-slot"></div>
@@ -829,16 +822,22 @@
     });
     document.getElementById("btn-speak-prompt")?.addEventListener("click", () => speak(item.target));
     speak(item.target);
-    attachSpellFormHandler(item.id, item.target, `${item.ruleTip}（${item.zh}）`);
+    attachSpellFormHandler(item.id, item.target, item.ruleTip);
   }
 
   function makePluralTrapDistractors(item) {
     const t = item.target;
+    const other = item.otherForm;
     const candidates = new Set();
+
+    // Always include the opposite number form as a real grammar/number trap when distinct!
+    if (other && other !== t) {
+      candidates.add(other);
+    }
+
     if (item.form === "plural") {
-      candidates.add(`${item.cueWord}s`);
-      candidates.add(`${item.cueWord}es`);
-      if (item.cueWord.endsWith("f")) candidates.add(`${item.cueWord}s`);
+      candidates.add(`${other}s`);
+      candidates.add(`${other}es`);
       if (t === "quizzes") candidates.add("quizes");
       if (t === "children") candidates.add("childrens");
       if (t === "women") candidates.add("womans");
@@ -849,12 +848,17 @@
       if (t === "feet") candidates.add("foots");
       if (t === "oxen") candidates.add("oxes");
       if (t === "people") candidates.add("persons");
+      if (t === "halves") candidates.add("halfs");
+      if (t === "loaves") candidates.add("loafs");
+      if (t === "hooves") candidates.add("hoofs");
+      if (t === "scarves") candidates.add("scarfs");
       candidates.add(`${t}s`);
+      candidates.add(`${t}es`);
     } else {
-      candidates.add(item.cueWord);
       candidates.add(`${t}s`);
       candidates.add(`${t}es`);
     }
+
     candidates.delete(t);
     const pool = [...candidates].filter(Boolean);
     const fallbackPool = ["mans", "foots", "sheeps", "deers", "childs", "quizes", "cactuses", "gooses"];
@@ -865,27 +869,28 @@
     return shuffle(pool).slice(0, 3);
   }
 
-  function renderSpellingPairQuiz(item) {
+  function renderSpellingSentenceCloze(item) {
     const distractors = makePluralTrapDistractors(item);
     const choices = shuffle([item.target, ...distractors]);
+    const parts = item.sentence.split("_____");
+    const fullSentence = item.sentence.replace("_____", item.target);
+
     els.stageContent.innerHTML = `
       <div class="stage-top">
-        <span class="badge badge-sky">⚡ 單複數變身快答 • 第 ${state.index + 1} / ${state.deck.length} 題</span>
-        <button type="button" class="tts-btn" id="btn-speak-prompt">
+        <span class="badge badge-sky" lang="en">Sentence Cloze &bull; Q${state.index + 1} / ${state.deck.length}</span>
+        <button type="button" class="tts-btn" id="btn-speak-prompt" lang="en">
           <span aria-hidden="true">🔊</span>
-          <span>朗讀題目</span>
+          <span>Listen</span>
         </button>
       </div>
-      <div class="prompt-box">
+      <div class="prompt-box" lang="en">
         <div class="visual-hero" aria-hidden="true">${escapeHtml(item.visual)}</div>
         <p class="prompt-text">
-          ${escapeHtml(item.cueLabel)} <strong lang="en">${escapeHtml(item.cueWord)}</strong>
-          <span aria-hidden="true">→</span>
-          ${escapeHtml(item.targetLabel)} <span class="cloze-blank">?</span>
+          ${escapeHtml(parts[0])}<span class="cloze-blank" id="cloze-blank">_____</span>${escapeHtml(parts[1] || "")}
         </p>
-        <p class="prompt-sub">${escapeHtml(item.zh)} • ${escapeHtml(item.hint)}</p>
+        <p class="prompt-sub">Choose the correct singular or plural noun for this sentence.</p>
       </div>
-      <div class="options-grid" role="group" aria-label="單複數選項">
+      <div class="options-grid" role="group" aria-label="Noun form choices">
         ${choices
           .map(
             (opt) => `
@@ -900,9 +905,18 @@
     `;
 
     document.getElementById("btn-speak-prompt")?.addEventListener("click", () => {
-      speak(`${item.cueWord}. What is the ${item.form} form?`);
+      speak(item.sentence.replace("_____", "blank"));
     });
-    attachMcqHandlers(item.id, item.target, item.target, `${item.ruleTip}（${item.zh}）`);
+    attachMcqHandlers(
+      item.id,
+      item.target,
+      fullSentence,
+      item.ruleTip,
+      (chosen) => {
+        const blank = document.getElementById("cloze-blank");
+        if (blank) blank.textContent = chosen;
+      }
+    );
   }
 
   // ===== STORY COMPREHENSION MODE =====
@@ -913,17 +927,17 @@
 
     els.stageContent.innerHTML = `
       <div class="stage-top">
-        <span class="badge badge-sky">📖 課文理解挑戰 • 第 ${state.index + 1} / ${state.deck.length} 題 (${escapeHtml(item.pageRef)})</span>
-        <button type="button" class="tts-btn" id="btn-speak-prompt">
+        <span class="badge badge-sky" lang="en">Story Challenge &bull; Q${state.index + 1} / ${state.deck.length} (${escapeHtml(item.pageRef)})</span>
+        <button type="button" class="tts-btn" id="btn-speak-prompt" lang="en">
           <span aria-hidden="true">🔊</span>
-          <span>朗讀題目</span>
+          <span>Listen</span>
         </button>
       </div>
-      <div class="prompt-box">
-        <p class="prompt-text" lang="en">${escapeHtml(item.prompt)}</p>
-        <p class="prompt-sub">根據課本《<span lang="en">Energy Island</span>》內容選出正確答案</p>
+      <div class="prompt-box" lang="en">
+        <p class="prompt-text">${escapeHtml(item.prompt)}</p>
+        <p class="prompt-sub">Choose the best answer based on <em>Energy Island</em>.</p>
       </div>
-      <div class="options-grid" role="group" aria-label="課文問答選項">
+      <div class="options-grid" role="group" aria-label="Story question choices">
         ${shuffledOptions
           .map(
             (opt) => `
@@ -968,7 +982,7 @@
         speak(speechOnReveal);
         showFeedback(
           isCorrect,
-          isCorrect ? "答對了！風力發電加速中！⚡" : `差一點！正確答案是：${correctAnswer}`,
+          isCorrect ? "Correct! Powering up Samsø!" : `Correct answer: ${correctAnswer}`,
           detailText
         );
       });
@@ -1011,7 +1025,7 @@
       speak(expectedWord);
       showFeedback(
         isCorrect,
-        isCorrect ? `拼寫完全正確：「${expectedWord}」！🎉` : `正確拼法是：「${expectedWord}」`,
+        isCorrect ? `Correct spelling: "${expectedWord}"!` : `Correct spelling: "${expectedWord}"`,
         detailText
       );
     });
@@ -1022,13 +1036,13 @@
     if (!slot) return;
     const isLast = state.index + 1 >= state.deck.length;
     slot.innerHTML = `
-      <div class="feedback-banner ${isCorrect ? "is-ok" : "is-err"}">
+      <div class="feedback-banner ${isCorrect ? "is-ok" : "is-err"}" lang="en">
         <div class="feedback-text">
           <p class="feedback-title">${isCorrect ? "✅" : "❌"} ${escapeHtml(title)}</p>
           <p class="feedback-detail">${escapeHtml(detail)}</p>
         </div>
         <button type="button" class="primary-btn" id="btn-next-q">
-          ${isLast ? "查看本輪成績 🏆" : "下一題 →"}
+          ${isLast ? "See Results 🏆" : "Next →"}
         </button>
       </div>
     `;
@@ -1090,7 +1104,6 @@
     updateHeaderControls();
   });
 
-  // Native Dialog Handling + closedby fallback
   els.btnInfo.addEventListener("click", () => els.infoDialog.showModal());
   els.btnCloseDialog.addEventListener("click", () => els.infoDialog.close());
   els.btnOkDialog.addEventListener("click", () => els.infoDialog.close());
@@ -1120,6 +1133,5 @@
     });
   }
 
-  // Initialize
   buildDeck();
 })();
