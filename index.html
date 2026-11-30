@@ -104,7 +104,7 @@
           <h2 class="font-bold text-base sm:text-lg">今日挑戰闖關進度</h2>
         </div>
         <p class="text-xs sm:text-sm text-indigo-100" id="progress-text">
-          已完成 0 / 39 個遊戲，加油衝刺！
+          已完成 0 / 3 個遊戲，加油衝刺！
         </p>
       </div>
 
@@ -131,7 +131,7 @@
         🎈 Everybody Up 3 (<span id="count-everybody_up">0</span>)
       </button>
       <button data-cat="reading" class="cat-pill touch-bounce px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-sm flex-shrink-0 transition">
-        📖 閱讀與寓言 (<span id="count-reading">0</span>)
+        📖 閱讀與故事 (<span id="count-reading">0</span>)
       </button>
       <button data-cat="vocab" class="cat-pill touch-bounce px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-sm flex-shrink-0 transition">
         🔤 單字與拼字 (<span id="count-vocab">0</span>)
@@ -277,21 +277,24 @@
 
     // 計算分類數量
     function updateCounts() {
+      const cats = ['science', 'everybody_up', 'reading', 'vocab', 'grammar'];
       document.getElementById('count-all').innerText = allGames.length;
-      document.getElementById('count-science').innerText = allGames.filter(g => g.category === 'science').length;
-      document.getElementById('count-everybody_up').innerText = allGames.filter(g => g.category === 'everybody_up').length;
-      document.getElementById('count-reading').innerText = allGames.filter(g => g.category === 'reading').length;
-      document.getElementById('count-vocab').innerText = allGames.filter(g => g.category === 'vocab').length;
-      document.getElementById('count-grammar').innerText = allGames.filter(g => g.category === 'grammar').length;
-      document.getElementById('count-completed').innerText = completedSet.size;
+      cats.forEach(cat => {
+        const count = allGames.filter(g => g.category === cat).length;
+        document.getElementById(`count-${cat}`).innerText = count;
+        const pill = document.querySelector(`.cat-pill[data-cat="${cat}"]`);
+        if (pill) pill.classList.toggle('hidden', count === 0);
+      });
+
+      const activeDone = allGames.filter(g => completedSet.has(g.id)).length;
+      document.getElementById('count-completed').innerText = activeDone;
 
       // 更新進度條
       const total = allGames.length;
-      const done = completedSet.size;
-      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      const pct = total > 0 ? Math.round((activeDone / total) * 100) : 0;
       progressBarFill.style.width = `${pct}%`;
       progressPercent.innerText = `${pct}%`;
-      progressText.innerText = `已完成 ${done} / ${total} 個遊戲，完成度 ${pct}%！`;
+      progressText.innerText = `已完成 ${activeDone} / ${total} 個遊戲，完成度 ${pct}%！`;
     }
 
     // 渲染遊戲卡片
