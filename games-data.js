@@ -12,7 +12,7 @@ const initialGames = [
     category: "vocab",
     categoryName: "🔤 單字與拼字",
     type: "Interactive Suite",
-    unit: "Energy Island",
+    unit: "Unit 4 • Energy Island",
     icon: "🔋",
     isUpgraded: true
   },
@@ -24,7 +24,7 @@ const initialGames = [
     category: "vocab",
     categoryName: "🔤 單字與拼字",
     type: "Interactive Suite",
-    unit: "Energy Island",
+    unit: "Unit 4 • Energy Island",
     icon: "🌬️",
     isUpgraded: true
   },
@@ -35,7 +35,7 @@ const initialGames = [
     category: "reading",
     categoryName: "📖 閱讀與故事",
     type: "Story Quiz",
-    unit: "Energy Island",
+    unit: "Unit 4 • Energy Island",
     icon: "⚡",
     isUpgraded: true
   },
@@ -75,6 +75,44 @@ const initialGames = [
     type: "Lab & Sort",
     unit: "IS Ch6",
     icon: "🧪",
+    isUpgraded: true
+  },
+
+  // ===== DE Unit 4: Getting Together (內建升級互動版) =====
+  {
+    id: 46,
+    title: "DE Unit 4 Getting Together - 23詞單字與拼字王",
+    url: "games/de-unit4/index.html?mode=vocab",
+    fallbackUrl: "https://wordwall.net/resource/125642691/de-unit-4-getting-together-vocab",
+    category: "vocab",
+    categoryName: "🔤 單字與拼字",
+    type: "Interactive Suite",
+    unit: "Unit 4 • DE",
+    icon: "🍽️",
+    isUpgraded: true
+  },
+  {
+    id: 47,
+    title: "DE Unit 4 Sentences - 家族樹・餐具與國旗挑戰",
+    url: "games/de-unit4/index.html?mode=sentences",
+    fallbackUrl: "https://wordwall.net/resource/125647040/de-unit-4-sentences",
+    category: "grammar",
+    categoryName: "✍️ 文法與句型",
+    type: "Interactive Suite",
+    unit: "Unit 4 • DE",
+    icon: "🌳",
+    isUpgraded: true
+  },
+  {
+    id: 48,
+    title: "DE Unit 4 Grammar - 所有格代名詞特訓",
+    url: "games/de-unit4/index.html?mode=grammar",
+    fallbackUrl: "https://wordwall.net/resource/125647040/de-unit-4-sentences",
+    category: "grammar",
+    categoryName: "✍️ 文法與句型",
+    type: "Quiz",
+    unit: "Unit 4 • DE",
+    icon: "✍️",
     isUpgraded: true
   }
 ];

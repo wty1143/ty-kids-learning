@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DE Unit 4 Getting Together 學習樂園 | Tyson's Learning Hub</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DE Unit 4">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="back-hub" href="../../index.html">
+          <span aria-hidden="true">←</span>
+          <span>學習遊樂園</span>
+        </a>
+        <div class="title-wrap">
+          <div class="logo-badge" aria-hidden="true">🍽️</div>
+          <div>
+            <h1 class="site-title"><span lang="en">DE Unit 4: Getting Together</span></h1>
+            <p class="site-subtitle">家族稱謂、餐具與國家旗幟 • 所有格代名詞互動挑戰</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-speed" aria-pressed="false">
+          <span aria-hidden="true">🐢</span>
+          <span id="speed-label">正常語速</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-sfx" aria-pressed="true">
+          <span aria-hidden="true">🔔</span>
+          <span id="sfx-label">音效開</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-info">
+          <span aria-hidden="true">💡</span>
+          <span>升級亮點</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <section class="hud-bar" aria-label="學習進度儀表板">
+      <div class="meter-wrap">
+        <div class="meter-head">
+          <label for="unit-meter">🌟 本回合進度</label>
+          <span id="meter-percent">0%</span>
+        </div>
+        <progress id="unit-meter" class="unit-progress" value="0" max="100"></progress>
+      </div>
+
+      <div class="stat-chip">
+        <span class="stat-icon" aria-hidden="true">🔥</span>
+        <div>
+          <span class="stat-label">連勝 Combo</span>
+          <span class="stat-value" id="stat-combo">0</span>
+        </div>
+      </div>
+
+      <div class="stat-chip">
+        <span class="stat-icon" aria-hidden="true">⭐</span>
+        <div>
+          <span class="stat-label">累積得分</span>
+          <span class="stat-value" id="stat-score">0</span>
+        </div>
+      </div>
+
+      <div class="stat-chip">
+        <span class="stat-icon" aria-hidden="true">🏆</span>
+        <div>
+          <span class="stat-label">目前題號</span>
+          <span class="stat-value" id="stat-progress">0 / 0</span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="mission-nav" aria-label="學習任務切換" role="tablist">
+      <button type="button" role="tab" class="mission-tab" data-mission="vocab" aria-selected="true">
+        <span aria-hidden="true">🔤</span>
+        <span>Unit 4 單字拼字 (23)</span>
+      </button>
+      <button type="button" role="tab" class="mission-tab" data-mission="sentences" aria-selected="false">
+        <span aria-hidden="true">🌳</span>
+        <span>家族樹・餐具・國旗 (24)</span>
+      </button>
+      <button type="button" role="tab" class="mission-tab" data-mission="grammar" aria-selected="false">
+        <span aria-hidden="true">✍️</span>
+        <span>所有格代名詞大魔王 (8)</span>
+      </button>
+    </nav>
+
+    <div class="subbar">
+      <div class="pill-row" id="submode-pills" role="group" aria-label="練習模式"></div>
+      <button type="button" class="mastery-btn" id="btn-mastery" aria-pressed="false" disabled>
+        <span aria-hidden="true">🔁</span>
+        <span id="mastery-label">錯題複習 (0)</span>
+      </button>
+    </div>
+
+    <div class="filter-row" id="vocab-filters" hidden>
+      <span class="badge">Theme:</span>
+      <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All (23)</button>
+      <button type="button" class="filter-chip" data-filter="family" aria-pressed="false">Family (5)</button>
+      <button type="button" class="filter-chip" data-filter="tableware" aria-pressed="false">Tableware (9)</button>
+      <button type="button" class="filter-chip" data-filter="possessives" aria-pressed="false">Possessives (5)</button>
+      <button type="button" class="filter-chip" data-filter="countries" aria-pressed="false">Countries (4)</button>
+    </div>
+
+    <section class="stage-card" id="game-stage" aria-live="off">
+      <div id="stage-content"></div>
+    </section>
+
+    <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      Tyson's <span lang="en">DE Unit 4: Getting Together</span> 互動練習 •
+      教師原版對照：
+      <a href="https://wordwall.net/resource/125642691/de-unit-4-getting-together-vocab" target="_blank" rel="noopener noreferrer">Wordwall Vocab</a> /
+      <a href="https://wordwall.net/resource/125647040/de-unit-4-sentences" target="_blank" rel="noopener noreferrer">Wordwall Sentences</a>
+    </p>
+  </footer>
+
+  <dialog class="info-dialog" id="info-dialog" closedby="any" aria-labelledby="info-dialog-title">
+    <div class="dialog-head">
+      <h1 id="info-dialog-title">🌟 比 Wordwall 更清晰好玩的 5 大升級</h1>
+      <button type="button" class="icon-btn" id="btn-close-dialog" aria-label="關閉說明">✕</button>
+    </div>
+    <ul class="dialog-list">
+      <li><strong>全英文題目與詳解（0 中文劇透）</strong>：題目、提示與作答解析全面採用清晰英文，直接培養英文語感。</li>
+      <li><strong>高清向量家族樹與國旗圖卡</strong>：不再像原版 Wordwall 只能看糊掉的小圖猜誰是誰，直接用發光標記指出 <span lang="en">grandparents / uncle / aunt / cousins</span> 與四國國旗。</li>
+      <li><strong>23 個單字分類＋觸控字母磚拼字</strong>：支援 <span lang="en">Family / Tableware / Possessives / Countries</span> 主題篩選與 <strong>0.76× 慢速英語朗讀</strong>。</li>
+      <li><strong>專攻 Unit 4 必考文法陷阱</strong>：單獨強化 <span lang="en">her vs. hers</span>、<span lang="en">my vs. mine</span>、<span lang="en">our vs. ours</span>、<span lang="en">their vs. theirs</span>。</li>
+      <li><strong>錯題自動重練模式</strong>：答錯自動收進錯題本，一鍵重練直到全部清零！</li>
+    </ul>
+    <div class="dialog-footer">
+      <button type="button" class="secondary-btn" id="btn-reset-stats">🗑️ 重置本機學習紀錄</button>
+      <button type="button" class="primary-btn" id="btn-ok-dialog" autofocus>繼續挑戰 🚀</button>
+    </div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
